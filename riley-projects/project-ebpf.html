@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>eBPF Runtime Security Monitoring | Riley Bossi</title>
+
+    <meta
+        name="description"
+        content="Industry-partnered Linux runtime security monitoring and performance benchmarking case study."
+    >
+
+    <link rel="stylesheet" href="../style.css">
+
+    <style>
+        .project-page {
+            padding: 45px 0 80px;
+        }
+
+        .back-button {
+            margin-bottom: 25px;
+        }
+
+        .project-hero {
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 24px;
+            padding: 38px;
+            background:
+                radial-gradient(
+                    circle at top right,
+                    rgba(85, 194, 255, 0.13),
+                    transparent 40%
+                ),
+                linear-gradient(
+                    145deg,
+                    #16212d,
+                    #0d151d
+                );
+            border: 1px solid #22303d;
+            border-radius: 16px;
+        }
+
+        .project-hero::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(
+                90deg,
+                #55c2ff,
+                transparent
+            );
+        }
+
+        .project-label {
+            display: inline-block;
+            margin-bottom: 10px;
+            color: #55c2ff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .project-hero h1 {
+            margin-bottom: 14px;
+            color: #ffffff;
+            font-size: clamp(2rem, 5vw, 3.1rem);
+            line-height: 1.15;
+        }
+
+        .project-description {
+            max-width: 800px;
+            margin-bottom: 22px;
+            color: #aebfce;
+            font-size: 1.04rem;
+            line-height: 1.7;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .tag {
+            padding: 7px 12px;
+            background: rgba(85, 194, 255, 0.08);
+            border: 1px solid rgba(85, 194, 255, 0.25);
+            border-radius: 999px;
+            color: #8edaff;
+            font-size: 0.8rem;
+        }
+
+        .project-card {
+            margin-bottom: 24px;
+            padding: 29px;
+            background: linear-gradient(
+                145deg,
+                rgba(20, 30, 41, 0.98),
+                rgba(13, 21, 29, 0.98)
+            );
+            border: 1px solid #22303d;
+            border-radius: 14px;
+        }
+
+        .project-card h2 {
+            margin-bottom: 15px;
+            color: #ffffff;
+            font-size: 1.5rem;
+        }
+
+        .project-card p {
+            margin-bottom: 14px;
+            color: #b8c9d6;
+            line-height: 1.72;
+        }
+
+        .project-card ul {
+            margin: 12px 0 0 20px;
+            color: #d3e0e9;
+        }
+
+        .project-card li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .project-card li::marker {
+            color: #55c2ff;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(
+                2,
+                minmax(0, 1fr)
+            );
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .skill-item {
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid #22303d;
+            border-radius: 10px;
+        }
+
+        .skill-item h3 {
+            margin: 0 0 7px;
+            color: #55c2ff;
+            font-size: 1rem;
+        }
+
+        .skill-item p {
+            margin: 0;
+            font-size: 0.87rem;
+            line-height: 1.6;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .project-page {
+                padding-top: 30px;
+                padding-bottom: 55px;
+            }
+
+            .project-hero,
+            .project-card {
+                padding: 23px;
+                border-radius: 11px;
+            }
+
+            .skills-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+     .evidence-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px} .evidence-grid figure{margin:0;min-width:0;background:#0d151d;border:1px solid #22303d;border-radius:10px;overflow:hidden} .evidence-grid img{display:block;width:100%;height:auto} .evidence-grid figcaption{padding:15px;color:#b8c9d6;font-size:.9rem;line-height:1.6} .evidence-grid strong{color:#8edaff} .project-card h3{color:#8edaff;margin:20px 0 8px} .case-meta{color:#aebfce;margin:15px 0} .case-nav{display:flex;flex-wrap:wrap;gap:14px;margin-top:20px} .case-nav a{color:#8edaff} @media(max-width:760px){.evidence-grid{grid-template-columns:1fr}}  .table-scroll{overflow-x:auto;margin:18px 0} .table-scroll table{border-collapse:collapse;width:100%;min-width:470px;color:#d3e0e9} .table-scroll th,.table-scroll td{padding:12px;border:1px solid #304253;text-align:left} .table-scroll th{color:#8edaff;background:#16212d} .project-card strong{color:#8edaff} .case-nav{position:static;background:none;border:0;padding:0} </style>
+</head>
+
+<body>
+
+<nav>
+    <div class="container nav-container">
+
+        <a href="../index.html" class="logo">
+            Riley Bossi
+        </a>
+
+        <button
+            class="menu-toggle"
+            id="mobile-menu"
+            type="button"
+            aria-label="Open navigation menu"
+            aria-controls="nav-links"
+            aria-expanded="false"
+        >
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <div class="nav-links" id="nav-links">
+            <a href="../index.html">Home</a>
+            <a href="../current-work.html">Current Work</a>
+            <a href="../projects.html" class="active">Projects</a>
+            <a href="../tools.html">Tools</a>
+            <a href="../certifications.html">Certifications</a>
+        </div>
+
+    </div>
+</nav>
+
+<main class="project-page">
+
+    <div class="container">
+
+        <div class="back-button">
+            <a href="../projects.html" class="btn">
+                &larr; Back to Projects
+            </a>
+        </div>
+
+<header class="project-hero"><span class="project-label">Industry-partnered project · Fall 2026</span><h1>eBPF Runtime Security Monitoring</h1><p class="project-description">A cloud-hosted Linux runtime security monitoring and performance benchmarking proof of concept, developed by Team Sudo Detectives in collaboration with an industry partner.</p><div class="case-meta">CS 409 · Five-member team · December 2026</div><div class="tags"><span class="tag">eBPF</span><span class="tag">Linux</span><span class="tag">AWS EC2</span><span class="tag">KVM</span><span class="tag">libbpf</span><span class="tag">C</span><span class="tag">Python</span><span class="tag">Streamlit</span></div><div class="button-group"><a class="btn" href="https://github.com/Central-Cybersecurity-Center/eBPF-Runtime-Security-Monitoring" target="_blank" rel="noopener">View GitHub Repository</a></div><nav class="case-nav" aria-label="Case study sections"><a href="#objective">Objective</a><a href="#architecture">Architecture</a><a href="#monitoring">Monitoring</a><a href="#dashboard">Dashboard</a><a href="#performance">Results</a><a href="#outcome">Outcome</a></nav></header><section class="project-card" id="objective"><h2>Industry Partner &amp; Project Objective</h2><p>Our team worked with an industry partner to explore whether Extended Berkeley Packet Filter (eBPF) could provide useful security visibility on Linux while keeping resource overhead low. The objective was a working, reproducible research testbed rather than a production endpoint security product.</p><p>We developed monitoring programs, a controlled workload environment, a performance profiler and a unified interface. The project initially explored an embedded Yocto Linux target before standardizing the active testbed on Ubuntu 24.04. This allowed the team to focus on integration, detection and measurement.</p></section>
+<section class="project-card" id="architecture"><h2>System Architecture</h2><p>An AWS EC2 Ubuntu host runs two Ubuntu 24.04 guests through KVM/libvirt. The monitored guest collects kernel telemetry and resource measurements; the second guest generates controlled workloads. The host runs the Streamlit controller, which orchestrates the guests over SSH and collects results.</p><div class="evidence-grid"><figure><a href="images/ebpf/architecture.webp" target="_blank" rel="noopener"><img src="images/ebpf/architecture.webp" alt="Architecture diagram: EC2 host, dashboard, monitored VM and workload VM." loading="lazy"></a><figcaption>Architecture diagram: EC2 host, dashboard, monitored VM and workload VM.</figcaption></figure></div><div class="skills-grid"><div class="skill-item"><h3>EC2 host</h3><p>Virtualization, dashboard and orchestration.</p></div><div class="skill-item"><h3>Monitored guest</h3><p>Process and network monitors, performance profiler and traffic receivers.</p></div><div class="skill-item"><h3>Workload guest</h3><p>Normal and simulated suspicious activity in an isolated lab.</p></div><div class="skill-item"><h3>Data pipeline</h3><p>Kernel events delivered to userspace; JSON event logs and CSV performance results.</p></div></div></section>
+<section class="project-card" id="monitoring"><h2>Kernel-Level Monitoring &amp; Detection</h2><p>The implementation uses C, libbpf, BTF and CO-RE. Process monitoring uses Linux tracepoints, while network monitoring uses XDP to observe ingress packets. Userspace programs collect events from ring buffers and expose telemetry to the dashboard.</p><div class="table-scroll"><table><thead><tr><th>Monitoring area</th><th>Security visibility</th></tr></thead><tbody><tr><td>Process execution</td><td>Process activity and remote-access-related signals</td></tr><tr><td>Credential access</td><td>Attempts to open sensitive credential files</td></tr><tr><td>Resource anomalies</td><td>High CPU and memory usage</td></tr><tr><td>Network activity</td><td>TCP, UDP and ICMP telemetry; suspicious scanning patterns</td></tr></tbody></table></div><p>These are detection signals, not proof of compromise. The prototype reports activity rather than automatically blocking it.</p><div class="evidence-grid"><figure><a href="images/ebpf/monitor-status.webp" target="_blank" rel="noopener"><img src="images/ebpf/monitor-status.webp" alt="Monitoring page: active process and network monitors and event counts." loading="lazy"></a><figcaption>Monitoring page: active process and network monitors and event counts.</figcaption></figure><figure><a href="images/ebpf/security-filters.webp" target="_blank" rel="noopener"><img src="images/ebpf/security-filters.webp" alt="Security events: filtering and reviewing detection categories." loading="lazy"></a><figcaption>Security events: filtering and reviewing detection categories.</figcaption></figure><figure><a href="images/ebpf/event-table.webp" target="_blank" rel="noopener"><img src="images/ebpf/event-table.webp" alt="Event table: timestamped telemetry and severity labels." loading="lazy"></a><figcaption>Event table: timestamped telemetry and severity labels.</figcaption></figure></div></section>
+<section class="project-card" id="dashboard"><h2>Centralized Monitoring Dashboard</h2><p>The Streamlit interface brings machine control, monitoring status, event review and benchmarking together. It reduces the need to manually connect to each guest during a test.</p><div class="evidence-grid"><figure><a href="images/ebpf/overview-controls.webp" target="_blank" rel="noopener"><img src="images/ebpf/overview-controls.webp" alt="Overview: machine lifecycle controls and connection status." loading="lazy"></a><figcaption>Overview: machine lifecycle controls and connection status.</figcaption></figure><figure><a href="images/ebpf/overview-metrics.webp" target="_blank" rel="noopener"><img src="images/ebpf/overview-metrics.webp" alt="Overview: live target resource metrics and monitoring snapshot." loading="lazy"></a><figcaption>Overview: live target resource metrics and monitoring snapshot.</figcaption></figure></div><div class="skills-grid"><div class="skill-item"><h3>Overview</h3><p>Machine availability and live target metrics.</p></div><div class="skill-item"><h3>Performance</h3><p>Benchmark execution, saved results and comparisons.</p></div><div class="skill-item"><h3>Monitoring</h3><p>Monitor lifecycle and security event review.</p></div><div class="skill-item"><h3>Settings</h3><p>Environment configuration and component locations.</p></div></div></section>
+<section class="project-card" id="performance"><h2>Performance Testing &amp; Results</h2><p>We measured CPU, memory and network usage on the monitored guest under idle, monitoring-only and workload-plus-monitoring conditions. The transition package reports the following illustrative averages.</p><div class="table-scroll"><table><thead><tr><th>Scenario</th><th>CPU</th><th>Memory</th><th>Network (KB/s)</th></tr></thead><tbody><tr><td>Idle</td><td>0.00%</td><td>11.40%</td><td>0.03</td></tr><tr><td>eBPF only</td><td>0.05%</td><td>11.56%</td><td>0.03</td></tr><tr><td>Traffic + eBPF</td><td>48.26%</td><td>34.97%</td><td>104.48</td></tr></tbody></table></div><p>In the reported idle comparison, monitoring increased CPU by 0.05 percentage points and memory by 0.16 percentage points. The combined workload shows substantially higher utilization, but without a matched traffic-only result in this table it cannot isolate monitoring overhead under load. These figures are reported summary values, not independently reproduced benchmarks.</p><div class="evidence-grid"><figure><a href="images/ebpf/performance-setup.webp" target="_blank" rel="noopener"><img src="images/ebpf/performance-setup.webp" alt="Performance page: configuration of a benchmark run." loading="lazy"></a><figcaption>Performance page: configuration of a benchmark run.</figcaption></figure><figure><a href="images/ebpf/performance-results.webp" target="_blank" rel="noopener"><img src="images/ebpf/performance-results.webp" alt="Results page: recorded resource metrics and time-series visualization." loading="lazy"></a><figcaption>Results page: recorded resource metrics and time-series visualization.</figcaption></figure><figure><a href="images/ebpf/performance-compare.webp" target="_blank" rel="noopener"><img src="images/ebpf/performance-compare.webp" alt="Compare page: side-by-side benchmark summaries and chart." loading="lazy"></a><figcaption>Compare page: side-by-side benchmark summaries and chart.</figcaption></figure></div></section>
+<section class="project-card" id="outcome"><h2>Project Outcome &amp; Industry Handoff</h2><p>We delivered a functional proof of concept with two monitoring programs, security event reporting, a workload generator, performance benchmarking and a dashboard. The team also prepared a transition package covering architecture, setup, dashboard usage, testing workflows and future work so the project could be continued by another team.</p><p>The project demonstrated the feasibility of lightweight Linux runtime monitoring in our test environment. It was not a production-ready EDR platform: broader workload testing, detection validation, deployment portability and reliability remain necessary. Future work includes multi-endpoint agents, centralized event collection, MITRE ATT&amp;CK mapping and response capabilities.</p></section>
+<section class="project-card" id="takeaways"><h2>What I Took Away</h2><p>This project strengthened my understanding of how kernel-level telemetry can support endpoint security, and how cloud infrastructure, monitoring software and performance measurements fit together. Working with an industry partner reinforced the importance of translating a research objective into a usable deliverable, documenting limitations and preparing a technical handoff.</p><p>I gained experience collaborating on a security engineering project and evaluating the trade-off between visibility and resource consumption. The project also highlighted why a promising prototype needs repeatable testing before its results can be generalized to production environments.</p><p><strong>Team:</strong> Ryan McGinnis, Riley Bossi, Brandon Price, Jayden Flores and Tony Zhuta (Team Sudo Detectives).</p></section>
+<section class="project-card" id="source"><h2>Source Code</h2><p>Explore the team repository for monitoring source, dashboard, build configuration and project documentation. Repository access may depend on the organization’s permissions.</p><a class="btn" href="https://github.com/Central-Cybersecurity-Center/eBPF-Runtime-Security-Monitoring" target="_blank" rel="noopener">Explore GitHub Repository</a></section>
+</div>
+</main>
+
+<footer>
+
+    <div class="container footer-content">
+
+        <div>
+            <h3>Riley Bossi</h3>
+            <p>Cybersecurity • Systems Administration • Cloud • IT Operations</p>
+        </div>
+
+        <div>
+
+            <p>
+                Email:
+                <a href="mailto:rileybossi2005@gmail.com">
+                    rileybossi2005@gmail.com
+                </a>
+            </p>
+
+            <p>
+                <a
+                    href="https://www.linkedin.com/in/riley-bossi-b08729295"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    LinkedIn Profile
+                </a>
+            </p>
+
+            <p>
+                <a
+                    href="https://github.com/RileyBossi"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    GitHub Profile
+                </a>
+            </p>
+
+        </div>
+
+    </div>
+
+</footer>
+
+<script>
+    const menuBtn =
+        document.getElementById("mobile-menu");
+
+    const navLinks =
+        document.getElementById("nav-links");
+
+    function closeMenu() {
+        navLinks.classList.remove("active");
+        menuBtn.classList.remove("active");
+
+        menuBtn.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
+        menuBtn.setAttribute(
+            "aria-label",
+            "Open navigation menu"
+        );
+    }
+
+    menuBtn.addEventListener("click", () => {
+        const menuIsOpen =
+            navLinks.classList.toggle("active");
+
+        menuBtn.classList.toggle(
+            "active",
+            menuIsOpen
+        );
+
+        menuBtn.setAttribute(
+            "aria-expanded",
+            menuIsOpen.toString()
+        );
+
+        menuBtn.setAttribute(
+            "aria-label",
+            menuIsOpen
+                ? "Close navigation menu"
+                : "Open navigation menu"
+        );
+    });
+
+    navLinks
+        .querySelectorAll("a")
+        .forEach((link) => {
+            link.addEventListener(
+                "click",
+                closeMenu
+            );
+        });
+
+    document.addEventListener(
+        "click",
+        (event) => {
+            const clickedInsideMenu =
+                navLinks.contains(event.target);
+
+            const clickedMenuButton =
+                menuBtn.contains(event.target);
+
+            if (
+                !clickedInsideMenu &&
+                !clickedMenuButton
+            ) {
+                closeMenu();
+            }
+        }
+    );
+
+    document.addEventListener(
+        "keydown",
+        (event) => {
+            if (
+                event.key === "Escape" &&
+                navLinks.classList.contains("active")
+            ) {
+                closeMenu();
+                menuBtn.focus();
+            }
+        }
+    );
+
+    window.addEventListener(
+        "resize",
+        () => {
+            if (window.innerWidth > 900) {
+                closeMenu();
+            }
+        }
+    );
+</script>
+
+</body>
+</html>
